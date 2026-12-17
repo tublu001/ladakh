@@ -768,15 +768,26 @@
     .mob-budget { background: var(--kpi-budget-bg); border-top: 2px solid var(--kpi-budget); }
     .mob-elev { background: var(--kpi-elev-bg); border-top: 2px solid var(--kpi-elev); }
     .mob-open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       border: none;
       border-radius: 8px;
       background: var(--accent);
       color: #fff;
       font-weight: 700;
       font-size: 0.72rem;
-      padding: 0 11px;
+      padding: 0 10px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mob-open-btn .mob-chev {
+      transition: transform 0.22s ease;
+    }
+    .mob-open-btn[aria-expanded="true"] .mob-chev {
+      transform: rotate(180deg);
     }
 
     /* =====================================================================
@@ -1915,7 +1926,12 @@
       <div class="mob-pill mob-km"><span>Dist</span><strong id="mob-km">5,969 km</strong></div>
       <div class="mob-pill mob-budget"><span>Budget</span><strong id="mob-budget">₹77,974</strong></div>
       <div class="mob-pill mob-elev"><span>Peak</span><strong id="mob-elev">19,024 ft</strong></div>
-      <button type="button" class="mob-open-btn" id="btn-drawer-open">Snapshot</button>
+      <button type="button" class="mob-open-btn" id="btn-drawer-open" aria-expanded="false" aria-controls="right-sidebar">
+        <span>Details</span>
+        <svg class="mob-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+      </button>
     </div>
   </div>
 
@@ -4147,8 +4163,16 @@
       }
       function hideTooltip() { $("floating-tooltip").classList.remove("show"); }
 
-      function openDrawer() { $("right-sidebar").classList.add("open"); $("drawer-backdrop").classList.add("open"); }
-      function closeDrawer() { $("right-sidebar").classList.remove("open"); $("drawer-backdrop").classList.remove("open"); }
+      function openDrawer() {
+        $("right-sidebar").classList.add("open");
+        $("drawer-backdrop").classList.add("open");
+        $("btn-drawer-open").setAttribute("aria-expanded", "true");
+      }
+      function closeDrawer() {
+        $("right-sidebar").classList.remove("open");
+        $("drawer-backdrop").classList.remove("open");
+        $("btn-drawer-open").setAttribute("aria-expanded", "false");
+      }
 
       function switchTab(tabId) {
         document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -4188,9 +4212,9 @@
         });
         $("sb-bike-chip").addEventListener("click", () => { switchTab("garage"); closeDrawer(); });
         $("sb-bike-chip").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); switchTab("garage"); closeDrawer(); } });
-        $("btn-go-garage").addEventListener("click", () => switchTab("garage"));
-
-        $("btn-drawer-open").addEventListener("click", openDrawer);
+        $("btn-drawer-open").addEventListener("click", () => {
+          $("right-sidebar").classList.contains("open") ? closeDrawer() : openDrawer();
+        });
         $("btn-drawer-close").addEventListener("click", closeDrawer);
         $("drawer-backdrop").addEventListener("click", closeDrawer);
 
